@@ -473,8 +473,9 @@
           <h3><span class="dot"></span>Tributos e Saldo Bruto</h3>
           <div class="fin-row"><span class="k">Valor Faturado <span class="mono" style="font-size:11px;color:var(--ink-soft)">(executadas + saldo parcial)</span></span><span class="v" id="f-base"></span></div>
           <div class="fin-row calc"><span class="k">Estimativa total do mês <span class="mono" style="font-size:11px;color:var(--ink-soft)">(todas as OS, valor cheio)</span></span><span class="v" id="f-estim"></span></div>
-          <div class="fin-row calc"><span class="k">ISS <span class="mono" style="font-size:11px;color:var(--ink-soft)">(3,3605%)</span></span><span class="v" id="f-iss"></span></div>
-          <div class="fin-row calc"><span class="k">Simples <span class="mono" style="font-size:11px;color:var(--ink-soft)">(5,9664% − 1,3605%)</span></span><span class="v" id="f-simples"></span></div>
+          <div class="fin-row"><span class="k">ISS <span class="editable-tag">alíquota</span></span><span class="v" style="display:flex;gap:4px;align-items:center;justify-content:flex-end"><input id="f-iss-pct" type="number" step="0.0001" style="width:82px;text-align:right" title="Alíquota do ISS sobre o Valor Faturado">%<b id="f-iss" style="min-width:96px;text-align:right"></b></span></div>
+          <div class="fin-row"><span class="k">Simples <span class="editable-tag">alíquota</span> <span class="mono" style="font-size:11px;color:var(--ink-soft)">(alíquota − dedução do ISS)</span></span><span class="v" style="display:flex;gap:4px;align-items:center;justify-content:flex-end;flex-wrap:wrap"><input id="f-simples-pct" type="number" step="0.0001" style="width:96px;text-align:right" title="Alíquota cheia do Simples">%<span style="color:var(--ink-soft)">−</span><input id="f-simples-ded" type="number" step="0.0001" style="width:88px;text-align:right" title="Parcela do ISS já deduzida do Simples">%<b id="f-simples" style="min-width:96px;text-align:right"></b></span></div>
+          <div class="fin-row calc"><span class="k" style="padding-left:12px;color:var(--ink-soft)">Efetivo sobre o faturado <span class="mono" id="f-trib-info" style="font-size:11px"></span></span><span class="v" id="f-trib-tot"></span></div>
           <div class="fin-row total"><span class="k">Saldo (após ISS + Simples)</span><span class="v" id="f-saldo"></span></div>
         </div>
         <div class="fin-card">
@@ -763,7 +764,11 @@ function normalizeFichas(){
 }
 const valDe = c => { const a = ATIV.find(x=>x.cod===c); return a? (+a.val||0) : 0; };
 const prazoDe = c => { const a = ATIV.find(x=>x.cod===c); return (a && a.pz!==null && a.pz!=='' && a.pz!==undefined) ? +a.pz : null; };
-const FIN_DEFAULT = {art:110,adm:115,mesada:500,franja:7200,franjaPct:72,agesul:8100};
+const FIN_DEFAULT = {art:110,adm:115,mesada:500,franja:7200,franjaPct:72,agesul:8100,
+                     issPct:3.3605, simplesPct:5.9664106, simplesDedPct:1.3605};
+// alíquotas padrão (usadas quando o mês ainda não tem valor próprio salvo)
+const ISS_PAD=3.3605, SIMP_PAD=5.9664106, DED_PAD=1.3605;
+function aliq(f,k,pad){ return (f && f[k]!=null && f[k]!=='') ? +f[k] : pad; }
 
 /* ============ PERSISTÊNCIA (histórico mensal) ============ */
 const KEY="foco_os_v2", OLDKEY="foco_os_v1";
@@ -1004,9 +1009,11 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-rotabloco
 document.addEventListener('click',e=>{ if(e.target&&e.target.id==='vist-ciente'){ if(confirm('Confirma que está ciente das vistorias de hoje? Este aviso não aparecerá mais hoje.')){ setAlertMute('vistHoje'); document.getElementById('vist-banner').style.display='none'; } } });
 function faturadoAno(ano){ let s=0; Object.entries(DB.months).forEach(([k,m])=>{ if(k.slice(0,4)===String(ano)) s+=baseExecutada(m); }); return s; }
 let filtroAtv="";
+// OS que contam no mês: fora canceladas e as marcadas "não considerar na estimativa"
+function osContaveis(m){ return ((m||cur()).os||[]).filter(o=>!cancelada(o) && !o.foraEstim); }
 function renderAtividades(){
   const el=document.getElementById('ativ-counter'); if(!el) return;
-  const os=cur().os, map={};
+  const os=osContaveis(cur()), map={};
   os.forEach(o=>{ if(o.atv) map[o.atv]=(map[o.atv]||0)+1; });
   const keys=Object.keys(map).sort((a,b)=>map[b]-map[a]||a.localeCompare(b));
   if(!keys.length){ el.innerHTML='<span class="ac-title">Nenhuma OS neste mês</span>'; return; }
@@ -1099,6 +1106,9 @@ function renderHeader(){
   document.getElementById('f-adm').value=m.fin.adm;
   document.getElementById('f-mesada').value=m.fin.mesada;
   document.getElementById('f-franja-pct').value=(m.fin.franjaPct!=null?m.fin.franjaPct:72);
+  document.getElementById('f-iss-pct').value=aliq(m.fin,'issPct',ISS_PAD);
+  document.getElementById('f-simples-pct').value=aliq(m.fin,'simplesPct',SIMP_PAD);
+  document.getElementById('f-simples-ded').value=aliq(m.fin,'simplesDedPct',DED_PAD);
   document.getElementById('f-agesul').value=m.fin.agesul;
 }
 function renderAtrasos(){
@@ -1140,6 +1150,7 @@ function renderFaturamento(){
 }
 function renderDash(){
   const os=cur().os, se=os.map(statusEfetivo), cnt=s=>se.filter(x=>x===s).length;
+  const osCont=osContaveis(cur());   // Total OS ignora canceladas e "fora da estimativa"
   const valTotal=totalMes(cur());                                     // estimativa (exclui canceladas e "fora da estimativa")
   const valExec=baseExecutada(cur());                                 // faturado: executadas + saldo parcial
   const fichaCnt=st=>os.filter(o=>needsFicha(o)&&o.fic===st).length;
@@ -1170,10 +1181,10 @@ function renderDash(){
   const cardAtr = ["atano","Atrasos no ano ("+anoAtual+")", atrasosAno+" · "+pctAtr.toFixed(1).replace('.',',')+"%", 0, atrasosAno+" de "+totalAno+" OS no ano"];
   let cards;
   if(cur().closed){   // pós-fechamento: visão enxuta
-    cards=[["total","Total OS",os.length],["fok","Fichas Ok",fichaCnt("Ok")],["vex","Valor Faturado",RS(valExec),1]];
+    cards=[["total","Total OS",osCont.length],["fok","Fichas Ok",fichaCnt("Ok")],["vex","Valor Faturado",RS(valExec),1]];
     if(cardMes) cards.push(cardMes); if(cardGlob) cards.push(cardGlob); cards.push(cardAno); cards.push(cardAtr);
   } else {
-    cards=[["total","Total OS",os.length],["nr","Não Realizadas",cnt("Não Realizado")],["va","Vist. Agendada",cnt("Vistoria Agendada")],["vr","Vist. Realizada",cnt("Vistoria Realizada")],["lr","Laudo Realizado",cnt("Laudo Realizado")],["ex","Executadas",cnt("Executado")],["exp","Exec. Parcial",cnt("Executado Parcial")],["at","Atrasadas",cnt("Atrasado")],["fok","Fichas Ok",fichaCnt("Ok")],["fp","Fichas Pendentes",fichaCnt("Pendente")],["vt","Estimativa total",RS(valTotal),1],["vex","Valor Faturado",RS(valExec),1],["pend","A faturar",RS(valTotal-valExec),1]];
+    cards=[["total","Total OS",osCont.length],["nr","Não Realizadas",cnt("Não Realizado")],["va","Vist. Agendada",cnt("Vistoria Agendada")],["vr","Vist. Realizada",cnt("Vistoria Realizada")],["lr","Laudo Realizado",cnt("Laudo Realizado")],["ex","Executadas",cnt("Executado")],["exp","Exec. Parcial",cnt("Executado Parcial")],["at","Atrasadas",cnt("Atrasado")],["fok","Fichas Ok",fichaCnt("Ok")],["fp","Fichas Pendentes",fichaCnt("Pendente")],["vt","Estimativa total",RS(valTotal),1],["vex","Valor Faturado",RS(valExec),1],["pend","A faturar",RS(valTotal-valExec),1]];
     if(cardMes) cards.push(cardMes); if(cardGlob) cards.push(cardGlob); cards.push(cardAno); cards.push(cardAtr);
   }
   dash.innerHTML=cards.map(c=>`<div class="kpi ${c[0]} ${c[3]?'money':''}"><div class="lab">${c[1]}</div><div class="val">${c[2]}</div>${c[4]?`<div class="sub">${c[4]}</div>`:''}</div>`).join('');
@@ -1276,8 +1287,10 @@ function renderFinanceiro(){
   const base=baseExecutada(m);          // só OS efetivamente executadas (+ saldo de parciais)
   const estim=totalMes(m);              // estimativa: todas as OS do mês a valor cheio
   document.getElementById('f-estim').textContent=RS(estim);
-  const iss=base*0.033605;
-  const simples=(base*0.059664106)-(base*(0.033605-0.02));
+  // alíquotas editáveis por mês — incidem sobre o Valor Faturado (base)
+  const issPct=aliq(f,'issPct',ISS_PAD), simPct=aliq(f,'simplesPct',SIMP_PAD), dedPct=aliq(f,'simplesDedPct',DED_PAD);
+  const iss=base*issPct/100;
+  const simples=base*(simPct-dedPct)/100;
   const saldo=base-(iss+simples);
   const reserva=saldo-(base*0.8);
   const franjaPct=(f.franjaPct!=null?+f.franjaPct:72);
@@ -1294,6 +1307,9 @@ function renderFinanceiro(){
   set('f-caixafoco',RS(reserva));set('f-saldocc',RS(saldoCC));
   document.getElementById('f-ratio').textContent=(ratio*100).toFixed(1).replace('.',',')+'%';
   set('f-ccpf',RS(ccpf));
+  const efet=issPct+(simPct-dedPct);
+  set('f-trib-tot',RS(iss+simples));
+  document.getElementById('f-trib-info').textContent='('+efet.toFixed(4).replace('.',',')+'% de '+RS(base)+')';
   document.getElementById('f-franja-val').textContent=RS(franjaVal);
   document.getElementById('f-franja-info').textContent=franjaOS.length?('('+String(franjaPct).replace('.',',')+'% × '+RS(franjaBase)+' bruto · '+franjaOS.length+' OS)'):'(marque as OS do Franja em "OS ▾")';
   renderFranjaList();
@@ -2329,6 +2345,15 @@ document.getElementById('btn-delmes').addEventListener('click',()=>{
 });
 function bindFin(id,key){ document.getElementById(id).addEventListener('input',e=>{cur().fin[key]=parseFloat(e.target.value)||0;commit();renderFinanceiro();}); }
 bindFin('f-art','art');bindFin('f-adm','adm');bindFin('f-mesada','mesada');bindFin('f-agesul','agesul');
+// alíquotas dos tributos (aceitam decimais; vazio volta ao padrão)
+['f-iss-pct:issPct','f-simples-pct:simplesPct','f-simples-ded:simplesDedPct'].forEach(par=>{
+  const [id,key]=par.split(':');
+  document.getElementById(id).addEventListener('input',e=>{
+    const v=e.target.value.trim();
+    cur().fin[key] = (v==='') ? null : (parseFloat(v.replace(',','.'))||0);
+    commit(); renderFinanceiro();
+  });
+});
 document.getElementById('f-franja-pct').addEventListener('input',e=>{ cur().fin.franjaPct=parseFloat(e.target.value)||0; commit(); renderFinanceiro(); });
 document.getElementById('f-franja-toggle').addEventListener('click',()=>{ const r=document.getElementById('f-franja-list-row'); r.style.display = (r.style.display==='none'||!r.style.display)?'flex':'none'; });
 document.getElementById('f-franja-list').addEventListener('change',e=>{ const c=e.target.closest('.franja-chk'); if(!c) return; const o=cur().os.find(x=>x.id===c.dataset.id); if(o){ o.franja=c.checked; commit(); renderFinanceiro(); } });
