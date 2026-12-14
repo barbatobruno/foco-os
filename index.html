@@ -616,10 +616,10 @@
       <div class="fld"><label>Status</label><select id="i-st"></select></div>
       <div class="fld" id="fld-exec" style="display:none"><label>Data de conclusão</label><input id="i-exec" type="date"><div class="hint">Edite para OS fechadas fora do SIOPI (GIHAB/GIGOV). Define o cálculo de prazo/atraso.</div></div>
       <div class="fld" id="fld-envio" style="display:none"><label>Data de envio ao monitor</label><input id="i-envio" type="date"><div class="hint">Registro da data em que a OS foi entregue/enviada ao monitor (comprova, se questionado).</div></div>
-      <div class="fld full" id="fld-atraso" style="display:none;border:1px solid var(--red);border-radius:9px;padding:11px;background:var(--red-bg)"><label>Motivo do atraso na conclusão</label><textarea id="i-atraso-just" placeholder="Ex.: dependência de documento de terceiros / instabilidade do SIOPI / reagendamento pelo proponente" style="min-height:54px"></textarea><div class="hint">Concluída após o vencimento — registre o motivo para o caso de ser questionado.</div></div>
+      <div class="fld full" id="fld-atraso" style="display:none;border:1px solid var(--red);border-radius:9px;padding:11px;background:var(--red-bg)"><label id="lbl-atraso">Motivo do atraso na conclusão</label><textarea id="i-atraso-just" placeholder="Ex.: dependência de documento de terceiros / instabilidade do SIOPI / reagendamento pelo proponente" style="min-height:54px"></textarea><div class="hint" id="hint-atraso">Concluída após o vencimento — registre o motivo para o caso de ser questionado.</div></div>
       <div class="fld"><label>Abertura</label><input id="i-ab" type="date"></div>
       <div class="fld"><label>Vencimento</label><input id="i-venc" type="date"></div>
-      <div class="fld"><label>Ficha</label><select id="i-fic"><option value="">—</option><option>X</option><option>Pendente</option><option>Ok</option></select></div>
+      <div class="fld"><label>Ficha</label><select id="i-fic"><option value="—">—</option><option>X</option><option>Pendente</option><option>Ok</option></select></div>
       <div class="fld"><label>CEP</label><input id="i-cep" placeholder="79.000-000"></div>
       <div class="fld full"><label>Endereço</label><input id="i-end"></div>
       <div class="fld full"><label>Renda média do setor (IBGE 2022)</label>
@@ -651,6 +651,7 @@
       </div>
       <div class="fld full"><label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:13px;cursor:pointer"><input type="checkbox" id="i-foraestim" style="width:auto"> Não considerar na <b>estimativa mensal</b> (ex.: C044 que depende de terceiros)</label></div>
       <div class="fld full"><label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:13px;cursor:pointer"><input type="checkbox" id="i-franja" style="width:auto"> Serviço do <b>Franja</b> (entra no cálculo do Controle Financeiro)</label></div>
+      <div class="fld full"><label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:13px;cursor:pointer"><input type="checkbox" id="i-contsimil" style="width:auto"> <b>Contingência SimilWeb</b> — não registra atraso (indisponibilidade do sistema da CAIXA)</label></div>
     </div>
     <div class="modal-foot">
       <button class="btn" id="modal-cancel">Cancelar</button>
@@ -755,11 +756,17 @@ const cancelada = o => o.st==='Cancelada';
 
 const CONCLUSOES_PLANILHA = {"6999.1568.000782908/2025.01.01":"2025-10-12","6999.3455.000785921/2025.01.01":"2025-10-12","6999.3455.000782546/2025.01.01":"2025-10-12","6999.3144.000782408/2025.01.01":"2025-10-12","6999.1568.000782071/2025.01.01":"2025-10-12","6999.1464.000799772/2025.01.01":"2025-10-16","6999.3144.000806951/2025.01.01":"2025-10-16","7374.7648.000805640/2025.01.01":"2025-10-16","6999.2112.000804681/2025.01.01":"2025-10-20","6999.3252.000803292/2025.01.01":"2025-10-17","6999.0857.000808068/2025.01.01":"2025-10-26","6999.3455.000817658/2025.01.01":"2025-10-21","6999.0258.000824179/2025.01.01":"2025-10-25","6999.2485.000821864/2025.01.01":"2025-10-25","6999.2485.000824301/2025.01.01":"2025-10-23","6999.2485.000824245/2025.01.01":"2025-10-23","6999.3455.000834505/2025.01.01":"2025-10-24","6999.3455.000834503/2025.01.01":"2025-10-24","6999.3455.000834506/2025.01.01":"2025-10-24","6999.3455.000833859/2025.01.01":"2025-10-28","6999.3455.000834238/2025.01.01":"2025-10-30","6999.3658.000833672/2025.01.01":"2025-10-28","6999.4292.000841632/2025.01.01":"2025-11-04","6999.3144.000856255/2025.01.01":"2025-11-05","6999.3455.000856035/2025.01.01":"2025-11-06","6999.0857.000855364/2025.01.01":"2025-11-06","6999.1108.000855204/2025.01.01":"2025-11-06","6999.3455.000868720/2025.01.01":"2025-11-20","6999.3455.000868388/2025.01.01":"2025-11-10","6999.3455.000868343/2025.01.01":"2025-11-10","6999.3455.000868310/2025.01.01":"2025-11-10","6999.3455.000868262/2025.01.01":"2025-11-10","6999.3455.000867122/2025.01.01":"2025-11-10","6999.2485.000866359/2025.01.01":"2025-11-10","6999.1568.000893788/2025.01.01":"2025-11-13","6999.0857.000892366/2025.01.01":"2025-11-13","6999.2485.000892338/2025.01.01":"2025-11-13","6999.1568.000893609/2025.01.01":"2025-11-13","7374.7648.000906237/2025.01.01":"2025-11-16","6999.1108.000908361/2025.01.01":"2025-11-20","6999.2485.000920847/2025.01.01":"2025-11-21","6999.3144.000919350/2025.01.01":"2025-11-21","6999.0857.000918728/2025.01.01":"2025-11-21","6999.3455.000917715/2025.01.01":"2025-11-20","7373.7647.000935735/2025.01.01":"2025-12-03","6999.1108.000933123/2025.01.01":"2025-12-03","6999.2228.000942874/2025.01.01":"2025-12-03","6999.1568.000941898/2025.01.01":"2025-12-03","6999.1568.000941847/2025.01.01":"2025-12-03","6999.1568.000941845/2025.01.01":"2025-12-03","7373.7647.000961864/2025.01.01":"2025-12-03","6999.3455.000961682/2025.01.01":"2025-12-07","6999.2112.000960018/2025.01.01":"2025-12-07","6999.0017.000959365/2025.01.01":"2025-12-07","6999.3455.000975900/2025.01.01":"2025-12-10","6999.3144.000974648/2025.01.01":"2025-12-10","6999.1568.000972620/2025.01.01":"2025-12-07","6999.3455.000985382/2025.01.01":"2025-12-12","6999.2224.000982569/2025.01.01":"2025-12-12","6999.3455.000981444/2025.01.01":"2025-12-12","6999.1568.000988776/2025.01.01":"2025-12-16","6999.1568.000994782/2025.01.01":"2025-12-12","6999.0857.000999816/2025.01.01":"2025-12-18","6999.0857.001005663/2025.01.01":"2025-12-21","6999.1108.001004615/2025.01.01":"2025-12-21","6999.1568.001014204/2025.01.01":"2025-12-22","6999.1568.001014167/2025.01.01":"2025-12-22","6999.1568.001014053/2025.01.01":"2025-12-22","6999.1568.001028683/2025.01.01":"2025-12-23","6999.3455.001028119/2025.01.01":"2025-12-23","6999.1108.001031197/2025.01.01":"2025-12-28","6999.1568.001037654/2025.01.01":"2025-12-30","6999.0017.001040217/2025.01.01":"2025-12-30","6999.1979.000005063/2026.01.01":"2026-01-14","6999.2112.000008735/2026.01.01":"2026-01-22","7373.7647.000015169/2026.01.01":"2026-01-11","6999.0017.000014634/2026.01.01":"2026-01-13","6999.0017.000013107/2026.01.01":"2026-01-11","6999.3455.000012458/2026.01.01":"2026-01-13","6999.1568.000012347/2026.01.01":"2026-01-13","6999.3144.000029388/2026.01.01":"2026-01-16","6999.0857.000034051/2026.01.01":"2026-01-19","6999.1568.000033767/2026.01.01":"2026-01-16","6999.3455.000041503/2026.01.01":"2026-01-21","6999.3455.000041501/2026.01.01":"2026-01-21","6999.3455.000041500/2026.01.01":"2026-01-21","6999.3455.000041499/2026.01.01":"2026-01-21","6999.1568.000157268/2026.01.01":"2026-01-26","6999.1568.000153509/2026.01.01":"2026-01-25","6999.0017.000159599/2026.01.01":"2026-01-25","6999.0857.000158568/2026.01.01":"2026-01-25","6999.1464.000158564/2026.01.01":"2026-01-25","6999.3252.000158581/2026.01.01":"2026-01-25","6999.1464.000164403/2026.01.01":"2026-01-28","6999.3455.000170126/2026.01.01":"2026-01-30","6999.1568.000175899/2026.01.01":"2026-01-30","6999.1568.000177206/2026.01.01":"2026-01-30","6999.3455.000184466/2026.01.01":"2026-01-31","6999.3455.000184404/2026.01.01":"2026-01-31","6999.1568.000182096/2026.01.01":"2026-01-30","6999.1568.000180667/2026.01.01":"2026-01-30","6999.0857.000186363/2026.01.01":"2026-02-10","6999.3455.000202754/2026.01.01":"2026-02-12","6999.3455.000202734/2026.01.01":"2026-02-12","6999.4292.000202741/2026.01.01":"2026-02-12","6999.1979.000339900/2026.01.01":"2026-02-17","6999.3455.000336394/2026.01.01":"2026-02-15","6999.3455.000344030/2026.01.01":"2026-02-15","7373.7647.000342592/2026.01.01":"2026-02-16","7373.7647.000342303/2026.01.01":"2026-02-15","6999.3455.000343805/2026.01.01":"2026-02-15","6999.0017.000353631/2026.01.01":"2026-02-17","6999.2054.000357167/2026.01.01":"2026-02-16","6999.5799.000356725/2026.01.01":"2026-02-15","6999.0017.000362844/2026.01.01":"2026-02-24","6999.2228.000364929/2026.01.01":"2026-02-24","6999.1979.000364108/2026.01.01":"2026-02-25","6999.7312.000365010/2026.01.01":"2026-02-22","6999.1979.000373671/2026.01.01":"2026-02-23","6999.2224.000376725/2026.01.01":"2026-02-25","6999.2228.000375720/2026.01.01":"2026-02-25","6999.1568.000374658/2026.01.01":"2026-02-26","6999.3252.000387541/2026.01.01":"2026-02-28","6999.3455.000389354/2026.01.01":"2026-02-27","6999.3455.000389348/2026.01.01":"2026-02-27","6999.3455.000389312/2026.01.01":"2026-02-27","6999.3455.000389285/2026.01.01":"2026-02-27","6999.1464.000404913/2026.01.01":"2026-03-04","6999.1979.000403532/2026.01.01":"2026-03-08","6999.2224.000411320/2026.01.01":"2026-03-08","6999.3455.000414522/2026.01.01":"2026-03-11","6999.1568.000418117/2026.01.01":"2026-03-11","6999.3252.000417371/2026.01.01":"2026-03-11","6999.3455.000423607/2026.01.01":"2026-03-12","6999.3455.000423593/2026.01.01":"2026-03-12","6999.3455.000423580/2026.01.01":"2026-03-12","6999.3455.000423558/2026.01.01":"2026-03-12","6999.3144.000422342/2026.01.01":"2026-03-11","6999.1568.000423238/2026.01.01":"2026-03-15","6999.3455.000423124/2026.01.01":"2026-03-15","6999.2224.000423654/2026.01.01":"2026-03-15","7373.7647.000439524/2026.01.01":"2026-03-19","6999.2224.000438370/2026.01.01":"2026-03-22","6999.3455.000442371/2026.01.01":"2026-03-15","6999.3658.000442780/2026.01.01":"2026-03-15","6999.3658.000442765/2026.01.01":"2026-03-15","6999.3658.000442753/2026.01.01":"2026-03-15","6999.3658.000442737/2026.01.01":"2026-03-15","6999.3455.000449580/2026.01.01":"2026-03-23","6999.1568.000458457/2026.01.01":"2026-03-20","6999.3455.000458697/2026.01.01":"2026-03-20","7373.7647.000464791/2026.01.01":"2026-03-26","6999.2224.000463689/2026.01.01":"2026-03-22","6994.0127.000464618/2026.01.01":"2026-03-25","6999.1568.000468854/2026.01.01":"2026-03-29","6999.1568.000471856/2026.01.01":"2026-03-26","6999.0017.000479096/2026.01.01":"2026-03-29","6999.1108.000475788/2026.01.01":"2026-03-28","6999.3455.000477665/2026.01.01":"2026-03-28","6999.1568.000477434/2026.01.01":"2026-03-29","6994.0127.000485394/2026.01.01":"2026-03-26","6999.0017.000494808/2026.01.01":"2026-03-31","6999.3252.000494661/2026.01.01":"2026-03-31","6999.1568.000502727/2026.01.01":"2026-04-05","6999.0857.000508854/2026.01.01":"2026-04-08","6999.0017.000513098/2026.01.01":"2026-04-12","7373.7647.000517247/2026.01.01":"2026-04-08","7888.7253.000515466/2026.01.01":"2026-04-08","6999.3252.000513914/2026.01.01":"2026-04-08","6999.3144.000515215/2026.01.01":"2026-04-08","6999.0857.000527681/2026.01.01":"2026-04-12","6999.1568.000536964/2026.01.01":"2026-04-20","6999.3455.000536492/2026.01.01":"2026-04-20","6999.3455.000542623/2026.01.01":"2026-04-23","6999.3252.000540630/2026.01.01":"2026-04-14","6999.2485.000539625/2026.01.01":"2026-04-23","6999.2485.000540760/2026.01.01":"2026-04-23","6999.1464.000539223/2026.01.01":"2026-04-23","6999.1568.000546725/2026.01.01":"2026-04-23","6999.3455.000545651/2026.01.01":"2026-04-23","6999.3455.000553074/2026.01.01":"2026-04-23","6999.1568.000555899/2026.01.01":"2026-04-23","6999.7312.000562107/2026.01.01":"2026-04-19","6999.1108.000560252/2026.01.01":"2026-04-23","6999.1568.000560102/2026.01.01":"2026-04-23","6999.1568.000559681/2026.01.01":"2026-04-23","6999.3455.000560182/2026.01.01":"2026-04-23","6999.3455.000568376/2026.01.01":"2026-04-23","6999.1108.000575252/2026.01.01":"2026-04-28","6999.3455.000583267/2026.01.01":"2026-04-28","6999.4292.000580349/2026.01.01":"2026-04-30","6999.3144.000586382/2026.01.01":"2026-04-28","6999.3144.000586232/2026.01.01":"2026-04-28","6999.3455.000585557/2026.01.01":"2026-04-30","6999.2112.000587704/2026.01.01":"2026-04-28","6999.3455.000598322/2026.01.01":"2026-05-06","6999.2485.000603913/2026.01.01":"2026-05-06","6999.3455.000608421/2026.01.01":"2026-05-21","6999.1108.000607416/2026.01.01":"2026-05-06","6999.1464.000606719/2026.01.01":"2026-05-06","6999.2112.000615661/2026.01.01":"2026-05-09","6999.1568.000610073/2026.01.01":"2026-05-08","6999.1568.000610031/2026.01.01":"2026-05-09","6999.0857.000609902/2026.01.01":"2026-05-09","6999.3455.000622985/2026.01.01":"2026-05-10","6999.1568.000623136/2026.01.01":"2026-05-10","6999.0017.000630361/2026.01.01":"2026-05-10","6999.1568.000633775/2026.01.01":"2026-05-13","6999.3455.000633633/2026.01.01":"2026-05-15","6999.2224.000632500/2026.01.01":"2026-05-15","6999.2485.000646306/2026.01.01":"2026-05-16","6999.1108.000645058/2026.01.01":"2026-05-16","6999.2112.000643503/2026.01.01":"2026-05-16","6999.1108.000654762/2026.01.01":"2026-05-18","6999.3252.000654619/2026.01.01":"2026-05-18","6999.3252.000653566/2026.01.01":"2026-05-18","6999.3252.000656036/2026.01.01":"2026-05-18","6999.2112.000673709/2026.01.01":"2026-05-21","6999.1568.000673476/2026.01.01":"2026-05-21","6999.3455.000671742/2026.01.01":"2026-05-21","6999.4292.000668894/2026.01.01":"2026-05-27","6999.1108.000678028/2026.01.01":"2026-05-24","6999.4292.000674021/2026.01.01":"2026-05-27","6999.4292.000674020/2026.01.01":"2026-05-27","6999.1107.000679220/2026.01.01":"2026-05-26","6999.1568.000685591/2026.01.01":"2026-05-26","6999.2485.000693120/2026.01.01":"2026-05-31","6999.1568.000690195/2026.01.01":"2026-05-31","6999.1568.000690186/2026.01.01":"2026-05-31","6999.3455.000701114/2026.01.01":"2026-05-29","6999.1108.000706358/2026.01.01":"2026-06-07","6999.1108.000704996/2026.01.01":"2026-06-05","6999.2228.000709918/2026.01.01":"2026-06-06","6999.0857.000713677/2026.01.01":"2026-06-06","6999.1568.000713081/2026.01.01":"2026-06-05","6999.3455.000715169/2026.01.01":"2026-06-05","6999.1979.000715947/2026.01.01":"2026-06-07","6999.1464.000715322/2026.01.01":"2026-06-07","6999.1568.000714425/2026.01.01":"2026-06-06","6999.0857.000727298/2026.01.01":"2026-06-09","6999.1107.000728204/2026.01.01":"2026-06-10","6999.2228.000731538/2026.01.01":"2026-06-09","6999.2224.000703509/2026.01.01":"2026-06-12","6999.0017.000735680/2026.01.01":"2026-06-13","6999.2228.000737884/2026.01.01":"2026-06-11","6999.2485.000744129/2026.01.01":"2026-06-14","6999.2485.000743368/2026.01.01":"2026-06-14","6999.1568.000741931/2026.01.01":"2026-06-14","6999.3455.000741803/2026.01.01":"2026-06-14","6999.2485.000745630/2026.01.01":"2026-06-14","6999.0017.000754753/2026.01.01":"2026-06-14"};
 const FICHA_ATV = "A413";              // somente A413 precisa de ficha
+const FICHA_OPC = ['Pendente','Ok','X','—'];
+const JUST_SIMIL = 'CONTINGÊNCIA SIMILWEB';     // justificativa que a contingência preenche sozinha   // X / — = não se aplica (ex.: contingência SimilWeb)
+const fichaNA = f => f==='X' || f==='—';
 function needsFicha(o){ return o.atv===FICHA_ATV; }
 function normalizeFichas(){
   Object.values(DB.months).forEach(m=>m.os.forEach(o=>{
     if(o.atv!==FICHA_ATV){ o.fic='X'; }
-    else if(o.fic!=='Ok' && o.fic!=='Pendente'){ o.fic='Pendente'; }
+    else if(FICHA_OPC.indexOf(o.fic)<0){ o.fic='Pendente'; }
+    // contingência SimilWeb: a ficha não se aplica. Só mexe no que está Pendente —
+    // um 'Ok' já conquistado, ou um '—' escolhido à mão, ficam como estão.
+    if(o.contSimil && o.fic==='Pendente'){ o.fic='X'; }
   }));
 }
 const valDe = c => { const a = ATIV.find(x=>x.cod===c); return a? (+a.val||0) : 0; };
@@ -907,11 +914,14 @@ function statusEfetivo(o){
   if(o.st==="Executado Parcial") return "Executado Parcial";
   // "Laudo Realizado" aguarda a baixa (depende de terceiros / sistema CAIXA): nunca conta como atraso
   if(o.st==="Laudo Realizado") return "Laudo Realizado";
+  // Contingência SimilWeb: indisponibilidade do sistema da CAIXA, o atraso não é da credenciada
+  if(o.contSimil) return o.st || "Não Realizado";
   if(o.venc && new Date(o.venc+'T00:00:00') < hoje()) return "Atrasado";
   return o.st || "Não Realizado";
 }
 // Concluída fora do prazo: tem data de conclusão E ela passou do vencimento
 function diasAtraso(o){
+  if(o.contSimil) return 0;        // contingência SimilWeb: atraso não é registrado
   if(o.st!=="Executado" || !o.dataExec || !o.venc) return 0;
   const dd=Math.round((new Date(o.dataExec+'T00:00:00')-new Date(o.venc+'T00:00:00'))/86400000);
   return dd>0?dd:0;
@@ -1021,7 +1031,8 @@ function renderAtividades(){
     keys.map(k=>`<span class="ac-chip ${filtroAtv===k?'on':''}" data-atv="${k}" title="${(ATIV.find(a=>a.cod===k)||{}).desc||''}">${k} <b>×${map[k]}</b></span>`).join('');
 }
 function fichaSituacao(o){
-  // 'feita' | 'andamento' (não executada e dentro do prazo) | 'faltando'
+  // 'feita' | 'andamento' (não executada e dentro do prazo) | 'faltando' | 'na' (X ou —)
+  if(fichaNA(o.fic)) return 'na';
   if(o.fic==='Ok') return 'feita';
   const exec=(o.st==='Executado');
   const dentroPrazo=o.venc ? (new Date(o.venc+'T00:00:00')>=hoje()) : false;
@@ -1033,6 +1044,7 @@ function renderFichas(){
   // cards = SÓ o mês aberto (mês a mês)
   let feitas=0,faltam=0,andamento=0;
   cur().os.forEach(o=>{ if(!needsFicha(o)) return; const s=fichaSituacao(o);
+    if(s==='na') return;                        // X ou — : fora da contagem
     if(s==='feita') feitas++; else if(s==='andamento') andamento++; else faltam++; });
   // chips = faltam por mês (no ano), para navegação
   const porMes={};
@@ -1228,8 +1240,8 @@ function renderTabela(){
     const stSel=`<select class="inline" data-id="${o.id}" data-f="st" style="color:var(--${STATUS_CLS[o.st]||'gray'})">`+STATUS_OPC.map(s=>`<option ${s===o.st?'selected':''}>${s}</option>`).join('')+`</select>`;
     let ficCell;
     if(needsFicha(o)){
-      const fc=o.fic==='Ok'?'green':'red';
-      ficCell=`<select class="inline ficsel" data-id="${o.id}" data-f="fic" style="color:var(--${fc});font-weight:700">`+['Pendente','Ok'].map(s=>`<option value="${s}" ${s===(o.fic||'Pendente')?'selected':''}>${s}</option>`).join('')+`</select>`;
+      const fc=(o.fic==='Ok')?'green':(fichaNA(o.fic)?'ink-soft':'red');
+      ficCell=`<select class="inline ficsel" data-id="${o.id}" data-f="fic" style="color:var(--${fc});font-weight:700">`+FICHA_OPC.map(s=>`<option value="${s}" ${s===(o.fic||'Pendente')?'selected':''}>${s}</option>`).join('')+`</select>`;
     } else {
       ficCell=`<span style="color:var(--ink-soft);font-size:12px">X</span>`;
     }
@@ -1243,7 +1255,7 @@ function renderTabela(){
     const endCont=parts.length?`<span class="end">${parts.join(' · ')}</span>`:'—';
     return `<tr class="${venc1?'row-vencida':''}${cancelada(o)?' row-cancel':''}${o.foraEstim?' row-fora':''}">
       <td class="center"><input type="checkbox" class="rowchk" data-id="${o.id}" ${sel.has(o.id)?'checked':''}></td>
-      <td class="os">${o.os||'—'}${cancelada(o)?' <span title="'+(o.cancelJust||'Cancelada').replace(/"/g,'&quot;')+'" style="color:var(--red)">✕</span>':''}${o.foraEstim?' <span title="Fora da estimativa mensal" style="color:var(--ink-soft)">ø</span>':''}${o.franja?' <span title="Serviço do Franja" style="color:var(--accent);font-weight:700">Ⓕ</span>':''}</td>
+      <td class="os">${o.os||'—'}${cancelada(o)?' <span title="'+(o.cancelJust||'Cancelada').replace(/"/g,'&quot;')+'" style="color:var(--red)">✕</span>':''}${o.foraEstim?' <span title="Fora da estimativa mensal" style="color:var(--ink-soft)">ø</span>':''}${o.franja?' <span title="Serviço do Franja" style="color:var(--accent);font-weight:700">Ⓕ</span>':''}${o.contSimil?' <span title="Contingência SimilWeb — atraso não computado" style="color:var(--amber);font-weight:700">Ⓢ</span>':''}</td>
       <td><span class="atv-code" title="${(ATIV.find(a=>a.cod===o.atv)||{}).desc||''}">${o.atv||'—'}</span></td>
       <td>${o.cid||'—'}</td>
       <td class="num"${o.st==='Executado Parcial'?` style="color:var(--amber);font-weight:600" title="Faturado parcial neste mês: ${RS(+o.valParc||0)}`+((+o.valParcAcum)>0?` · já faturado antes: ${RS(+o.valParcAcum)}`:'')+` · saldo restante: ${RS(Math.max(0,vs-(+o.valParcAcum||0)-(+o.valParc||0)))}"`:(isOverride(o)?' style="color:var(--accent);font-weight:600"':'')}>${BRL(vs)}${o.st==='Executado Parcial'?` <span style="font-size:10px;color:var(--amber)">(parc. ${BRL(+o.valParc||0)})</span>`:''}</td><td class="num">${BRL(+o.desl||0)}</td><td class="num" style="font-weight:600">${BRL(vt)}</td>
@@ -1258,7 +1270,9 @@ function renderTabela(){
         <button class="icon-btn del" data-del="${o.id}" title="Excluir"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>
       </div></td></tr>`;
   }).join('');
-  const ts=os.reduce((a,o)=>a+valServico(o),0), td=os.reduce((a,o)=>a+(+o.desl||0),0);
+  // totais do rodapé ignoram canceladas e "fora da estimativa", igual à estimativa do mês
+  const somaveis=os.filter(o=>!cancelada(o) && !o.foraEstim);
+  const ts=somaveis.reduce((a,o)=>a+valServico(o),0), td=somaveis.reduce((a,o)=>a+(+o.desl||0),0);
   document.getElementById('t-serv').textContent=BRL(ts);
   document.getElementById('t-desl').textContent=BRL(td);
   document.getElementById('t-total').textContent=BRL(ts+td);
@@ -1369,6 +1383,7 @@ function abrirModal(o){
   g('i-envio').value=(o&&o.dataEnvio)?o.dataEnvio:'';
   g('i-vist').value=(o&&o.vistMarcada)?o.vistMarcada:'';
   g('i-foraestim').checked=!!(o&&o.foraEstim);
+  g('i-contsimil').checked=!!(o&&o.contSimil);
   g('i-franja').checked=!!(o&&o.franja);
   g('i-cancel-just').value=(o&&o.cancelJust)||'';
   g('i-atraso-just').value=(o&&o.atrasoJust)||'';
@@ -1388,8 +1403,21 @@ function toggleExec(){
 function toggleAtraso(){
   const st=document.getElementById('i-st').value;
   const exec=document.getElementById('i-exec').value, venc=document.getElementById('i-venc').value;
+  const cont=document.getElementById('i-contsimil').checked;
   const atrasada = (st==='Executado') && exec && venc && (new Date(exec+'T00:00:00') > new Date(venc+'T00:00:00'));
-  document.getElementById('fld-atraso').style.display = atrasada?'block':'none';
+  const bloco=document.getElementById('fld-atraso');
+  bloco.style.display = atrasada?'block':'none';
+  if(!atrasada) return;
+  // Sob contingência SimilWeb a conclusão passou do prazo, mas o atraso não é
+  // computado. O bloco continua à vista (é onde fica o registro), só muda de cara.
+  bloco.style.borderColor = cont?'var(--amber)':'var(--red)';
+  bloco.style.background  = cont?'var(--amber-bg)':'var(--red-bg)';
+  document.getElementById('lbl-atraso').textContent = cont
+    ? 'Motivo do atraso (não computado — contingência SimilWeb)'
+    : 'Motivo do atraso na conclusão';
+  document.getElementById('hint-atraso').textContent = cont
+    ? 'Concluída após o vencimento, mas o atraso não entra na contagem.'
+    : 'Concluída após o vencimento — registre o motivo para o caso de ser questionado.';
 }
 let _cancelPdf=null;   // data URL do PDF de cancelamento (durante a edição)
 function toggleCancel(){
@@ -1518,6 +1546,18 @@ document.getElementById('i-cep').addEventListener('blur',()=>{
 document.getElementById('i-st').addEventListener('change',()=>{ toggleParc(); toggleExec(); toggleCancel(); });
 document.getElementById('i-exec').addEventListener('change',toggleAtraso);
 document.getElementById('i-venc').addEventListener('change',toggleAtraso);
+// marcar a contingência já preenche a ficha com X na tela (dá para trocar antes de salvar)
+document.getElementById('i-contsimil').addEventListener('change',e=>{
+  const fic=document.getElementById('i-fic');
+  if(document.getElementById('i-atv').value===FICHA_ATV){
+    if(e.target.checked){ if(fic.value==='Pendente') fic.value='X'; }   // só mexe no Pendente, igual ao normalizeFichas
+    else if(fic.value==='X'){ fic.value='Pendente'; }          // desmarcou: volta ao padrão
+  }
+  const just=document.getElementById('i-atraso-just');
+  if(e.target.checked){ if(!just.value.trim()) just.value=JUST_SIMIL; }      // só preenche se estiver vazio
+  else if(just.value.trim()===JUST_SIMIL){ just.value=''; }                  // só apaga o que foi posto aqui
+  toggleAtraso();
+});
 document.getElementById('i-cancel-pdf-btn').addEventListener('click',()=>document.getElementById('i-cancel-pdf').click());
 document.getElementById('i-cancel-pdf').addEventListener('change',e=>{
   const f=e.target.files[0]; if(!f) return;
@@ -1544,6 +1584,7 @@ function salvarOS(){
     dataEnvio:g('i-envio')||null,
     vistMarcada:g('i-vist')||null,
     foraEstim:document.getElementById('i-foraestim').checked,
+    contSimil:document.getElementById('i-contsimil').checked,
     franja:document.getElementById('i-franja').checked,
     cancelJust:(g('i-st')==='Cancelada')?g('i-cancel-just').trim():'',
     atrasoJust:g('i-atraso-just').trim(),
